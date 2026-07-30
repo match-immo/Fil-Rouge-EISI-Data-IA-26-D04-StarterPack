@@ -1,0 +1,184 @@
+erDiagram
+    PERSONNE ||--o| CLIENT : "est un"
+    PERSONNE ||--o| CHASSEUR : "est un"
+    PERSONNE ||--o{ COMMENTAIRE : "rédige"
+    PERSONNE ||--o{ DEMANDE_VERSION : "modifie"
+
+    CLIENT   ||--o{ MANDAT : "signe"
+    CHASSEUR ||--o{ MANDAT : "exécute"
+    CHASSEUR ||--o{ BAREME_COMMISSION : "a pour barème"
+    CHASSEUR ||--o{ REMUNERATION : "perçoit"
+    CHASSEUR ||--o{ PERFORMANCE_SNAPSHOT : "est mesuré par"
+    CHASSEUR }o--o| SECTEUR : "rattaché à"
+
+    MANDAT   ||--|{ DEMANDE_VERSION : "historise"
+    MANDAT   ||--o| MANDAT : "renouvelle"
+
+    DEMANDE_VERSION }o--o{ SECTEUR : "cible"
+    DEMANDE_VERSION }o--o{ CARACTERISTIQUE : "souhaite"
+    DEMANDE_VERSION ||--o{ PRESENTATION : "donne lieu à"
+    TYPE_BIEN ||--o{ DEMANDE_VERSION : "vise"
+
+    SECTEUR   ||--o{ BIEN : "situe"
+    TYPE_BIEN ||--o{ BIEN : "classe"
+    BIEN      }o--o{ CARACTERISTIQUE : "possède"
+    BIEN      ||--o{ PRESENTATION : "concerne"
+
+    PRESENTATION ||--o{ VISITE : "peut donner lieu à"
+    PRESENTATION ||--o{ COMMENTAIRE : "porte"
+    PRESENTATION ||--o{ OFFRE : "aboutit à"
+
+    OFFRE ||--o| ACTE_AUTHENTIQUE : "se concrétise en"
+    ACTE_AUTHENTIQUE ||--|| HONORAIRES : "génère"
+    ACTE_AUTHENTIQUE ||--o{ REMUNERATION : "sert de base à"
+    REMUNERATION ||--o| FACTURE : "justifiée par"
+
+    PERSONNE {
+        int id_personne PK
+        string nom
+        string prenom
+        string email UK
+        string telephone
+        date date_creation
+    }
+    CLIENT {
+        int id_client PK_FK
+    }
+    CHASSEUR {
+        int id_chasseur PK_FK
+        date date_embauche
+        int secteur_base_id FK
+        bool actif
+    }
+    SECTEUR {
+        int id_secteur PK
+        string ville
+        string quartier
+        string code_postal
+    }
+    MANDAT {
+        int id_mandat PK
+        int id_client FK
+        int id_chasseur FK
+        bool exclusif
+        string mode_signature
+        date date_signature
+        date date_fin
+        string statut
+        int id_mandat_precedent FK
+    }
+    DEMANDE_VERSION {
+        int id_version PK
+        int id_mandat FK
+        int no_version
+        datetime date_modification
+        int id_auteur FK
+        string motif
+        int id_type_bien FK
+        decimal budget_max
+        int surface_min
+        int nb_pieces_min
+        int nb_chambres_min
+        string dpe_max
+        bool est_courante
+    }
+    TYPE_BIEN {
+        int id_type PK
+        string libelle
+    }
+    CARACTERISTIQUE {
+        int id_carac PK
+        string libelle
+    }
+    BIEN {
+        int id_bien PK
+        int id_secteur FK
+        int id_type_bien FK
+        string adresse
+        int surface
+        int nb_pieces
+        int nb_chambres
+        decimal prix_annonce
+        string dpe
+        string source
+        date date_detection
+    }
+    PRESENTATION {
+        int id_presentation PK
+        int id_version FK
+        int id_bien FK
+        date date_presentation
+        string statut
+        int priorite_client
+    }
+    VISITE {
+        int id_visite PK
+        int id_presentation FK
+        datetime date_visite
+        string compte_rendu
+    }
+    COMMENTAIRE {
+        int id_commentaire PK
+        int id_presentation FK
+        int id_auteur FK
+        datetime date_commentaire
+        string texte
+        string piece_jointe_url
+        string type
+    }
+    OFFRE {
+        int id_offre PK
+        int id_presentation FK
+        decimal montant
+        date date_offre
+        string statut
+    }
+    ACTE_AUTHENTIQUE {
+        int id_acte PK
+        int id_offre FK
+        date date_signature
+        decimal montant_vente
+        string notaire
+    }
+    HONORAIRES {
+        int id_honoraires PK
+        int id_acte FK
+        decimal montant_fixe
+        decimal taux_pourcentage
+        decimal montant_total
+        date date_encaissement
+    }
+    BAREME_COMMISSION {
+        int id_bareme PK
+        int id_chasseur FK
+        date date_debut_validite
+        date date_fin_validite
+        decimal montant_min
+        decimal montant_max
+        decimal taux
+    }
+    REMUNERATION {
+        int id_remuneration PK
+        int id_acte FK
+        int id_chasseur FK
+        decimal montant
+        string statut
+        date date_paiement
+    }
+    FACTURE {
+        int id_facture PK
+        int id_remuneration FK
+        string numero
+        date date_emission
+        string statut
+    }
+    PERFORMANCE_SNAPSHOT {
+        int id_snapshot PK
+        int id_chasseur FK
+        date date_calcul
+        decimal delai_moyen_semaines
+        int nb_ventes
+        int nb_mandats
+        int nb_visites_avant_achat
+        decimal score
+    }
